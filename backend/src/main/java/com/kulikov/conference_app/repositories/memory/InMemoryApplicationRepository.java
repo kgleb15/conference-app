@@ -36,4 +36,9 @@ public class InMemoryApplicationRepository implements ApplicationRepository {
         _storage.put(application.getId(), application);
         return application;
     }
+
+    @Override
+    public void deleteById(String id) {
+        _storage.remove(id);
+    }
 }

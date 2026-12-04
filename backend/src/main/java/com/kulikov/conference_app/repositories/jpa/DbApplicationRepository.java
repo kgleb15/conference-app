@@ -35,4 +35,9 @@ public class DbApplicationRepository implements ApplicationRepository {
     public Application save(Application application) {
         return _jpa.save(application);
     }
+
+    @Override
+    public void deleteById(String id) {
+        _jpa.deleteById(id);
+    }
 }

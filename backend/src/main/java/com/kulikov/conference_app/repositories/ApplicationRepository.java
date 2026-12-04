@@ -32,4 +32,11 @@ public interface ApplicationRepository {
      * @return сохранённая заявка
      */
     Application save(Application application);
+
+    /**
+     * Удаляет заявку по id
+     *
+     * @param id - идентификатор заявки
+     */
+    void deleteById(String id);
 }
