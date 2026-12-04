@@ -2,7 +2,7 @@ import { Button } from '@mui/material'
 import Accordion from '../../components/Accordion/Accordion.tsx'
 import { Link } from 'react-router'
 import './HomePage.css'
-import { getPerson } from '../../api/auth.ts'
+import { useAuth } from '../../context/AuthContext.tsx'
 
 const FAQ = [
     {
@@ -24,7 +24,7 @@ const FAQ = [
 ]
 
 export default function HomePage() {
-    const person = getPerson()
+    const { person } = useAuth()
 
     return (
         <div className="home">

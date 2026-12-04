@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
 import { ApiError, fetchDirections, fetchMyApplications, withdrawApplication } from '../../api/api.ts'
-import { getPerson } from '../../api/auth.ts'
+import { useAuth } from '../../context/AuthContext.tsx'
 import EditDialog from '../../components/EditDialog.tsx'
 import { STATUS_LABELS } from '../../common/statuses.ts'
 import { formatDate } from '../../common/utils.ts'
@@ -28,7 +28,7 @@ export default function MyApplicationsPage() {
     const [withdrawing, setWithdrawing] = useState<Application | null>(null) // заявка, отзыв которой ждёт подтверждения
     const [reload, setReload] = useState(0) // увеличиваем, чтобы заново загрузить список
     const [directions, setDirections] = useState<Direction[]>([])
-    const me = getPerson()
+    const me = useAuth().person
 
     useEffect(() => {
         fetchDirections().then(setDirections).catch(() => setError('Не удалось загрузить направления'))

@@ -1,12 +1,13 @@
 import { AppBar, Box, Button, IconButton, Toolbar, Typography } from '@mui/material'
-import { getPerson, logout } from '../../api/auth.ts'
-import { Link } from 'react-router'
+import { useAuth } from '../../context/AuthContext.tsx'
+import { Link, useNavigate } from 'react-router'
 import './Header.css'
 
 const ROLE_LABELS = { PARTICIPANT: 'участник', ORGANIZER: 'организатор', EXPERT: 'эксперт' }
 
 export default function Header({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
-    const person = getPerson()
+    const { person, signOut } = useAuth()
+    const navigate = useNavigate()
 
     return (
         <AppBar position="static" className="header_bar">
@@ -26,7 +27,7 @@ export default function Header({ onToggleSidebar }: { onToggleSidebar?: () => vo
 
                 {person ? (<>
                     <Typography className="header_user" sx={{ mr: 2 }}>{person.fullName} ({ROLE_LABELS[person.role]})</Typography>
-                    <Button color="inherit" onClick={() => { logout(); window.location.href = '/' }}>
+                    <Button color="inherit" onClick={() => { signOut(); navigate('/') }}>
                         Выйти
                     </Button>
                 </>) : (<>

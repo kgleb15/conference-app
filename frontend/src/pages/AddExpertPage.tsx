@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, TextField } from '@mui/material'
 import { ApiError, registerExpert } from '../api/api'
-import { getPerson } from '../api/auth'
+import { useAuth } from '../context/AuthContext'
 import '../styles/App.css'
 import '../styles/Form.css'
 
@@ -25,7 +25,7 @@ export default function AddExpertPage() {
     const [error, setError] = useState<string | null>(null)
     const [created, setCreated] = useState<string | null>(null) // email созданного эксперта
 
-    const directionId = getPerson()?.directionId ?? null // эксперт добавляется в направление организатора
+    const directionId = useAuth().person?.directionId ?? null // эксперт добавляется в направление организатора
 
     // Обновляет одно поле формы
     function change(field: string, value: string) {

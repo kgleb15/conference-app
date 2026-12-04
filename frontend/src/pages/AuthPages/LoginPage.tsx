@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Button, TextField } from '@mui/material'
-import { ApiError, login } from '../../api/api.ts'
-import { homePath } from '../../api/auth.ts'
+import { ApiError } from '../../api/api.ts'
+import { useAuth } from '../../context/AuthContext.tsx'
 import '../../styles/App.css'
 import '../../styles/Form.css'
 import './AuthPage.css'
 
 export default function LoginPage() {
+    const { signIn } = useAuth()
+
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState<string | null>(null)
@@ -14,8 +16,7 @@ export default function LoginPage() {
     async function send() {
         setError(null)
         try {
-            const person = await login(email, password)
-            window.location.href = homePath(person.role)
+            await signIn(email, password)
         } catch (e) {
             setError(e instanceof ApiError && e.status === 401 ? 'Неверный email или пароль' : 'Не удалось войти')
         }

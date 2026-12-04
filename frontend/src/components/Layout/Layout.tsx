@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router'
-import { getPerson } from '../../api/auth.ts'
+import { useAuth } from '../../context/AuthContext.tsx'
 import Footer from '../Footer/Footer.tsx'
 import Header from '../Header/Header.tsx'
 import Sidebar from '../Sidebar/Sidebar.tsx'
 import './Layout.css'
 
 export default function Layout() {
-    const person = getPerson()
+    const { person } = useAuth()
     const [sidebarOpen, setSidebarOpen] = useState(window.matchMedia('(min-width: 801px)').matches)
 
     return (

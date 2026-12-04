@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, TextField } from '@mui/material'
-import { ApiError, login, register } from '../../api/api.ts'
-import { homePath } from '../../api/auth.ts'
+import { ApiError, register } from '../../api/api.ts'
+import { useAuth } from '../../context/AuthContext.tsx'
 import '../../styles/App.css'
 import '../../styles/Form.css'
 import './AuthPage.css'
@@ -17,6 +17,8 @@ function errorText(e: unknown): string {
 }
 
 export default function RegisterPage() {
+    const { signIn } = useAuth()
+
     const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '' })
     const [error, setError] = useState<string | null>(null)
 
@@ -32,8 +34,7 @@ export default function RegisterPage() {
         setError(null)
         try {
             await register(form)
-            const person = await login(form.email, form.password) // сразу входим
-            window.location.href = homePath(person.role)
+            await signIn(form.email, form.password) // сразу входим
         } catch (e) {
             setError(errorText(e))
         }
