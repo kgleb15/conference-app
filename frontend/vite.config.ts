@@ -11,6 +11,7 @@ export default defineConfig({
       '/organizer': 'http://localhost:8080',
       '/expert': 'http://localhost:8080',
       '/directions': 'http://localhost:8080',
+      '/auth': 'http://localhost:8080',
     },
   },
 })

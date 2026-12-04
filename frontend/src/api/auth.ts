@@ -1,20 +1,17 @@
 import type { Person } from '../common/types'
 
-const AUTH_KEY = 'authHeader'
+const TOKEN_KEY = 'token'
 const PERSON_KEY = 'person'
 
-/* Запоминает данные входа на время работы вкладки */
-export function setCredentials(email: string, password: string): void {
-    sessionStorage.setItem(AUTH_KEY, 'Basic ' + btoa(`${email.trim()}:${password}`))
-}
-
-/* Значение заголовка Authorization */
-export function getAuthHeader(): string {
-    return sessionStorage.getItem(AUTH_KEY) ?? ''
-}
-
-export function savePerson(person: Person): void {
+/* Запоминает токен и данные вошедшего на время работы вкладки */
+export function saveSession(token: string, person: Person): void {
+    sessionStorage.setItem(TOKEN_KEY, token)
     sessionStorage.setItem(PERSON_KEY, JSON.stringify(person))
+}
+
+/* jwt токен или пустая строка, если не входили */
+export function getToken(): string {
+    return sessionStorage.getItem(TOKEN_KEY) ?? ''
 }
 
 /* Возвращает того, кто вошёл */
@@ -23,8 +20,8 @@ export function getPerson(): Person | null {
     return text ? JSON.parse(text) : null
 }
 
-export function logout(): void {
-    sessionStorage.removeItem(AUTH_KEY)
+export function clearSession(): void {
+    sessionStorage.removeItem(TOKEN_KEY)
     sessionStorage.removeItem(PERSON_KEY)
 }
 

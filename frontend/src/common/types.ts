@@ -66,6 +66,12 @@ export interface Direction {
   name: string
 }
 
+/* Ответ на вход */
+export interface LoginResponse {
+  token: string
+  person: Person
+}
+
 /* Научный руководитель */
 export interface Supervisor {
   fullName: string

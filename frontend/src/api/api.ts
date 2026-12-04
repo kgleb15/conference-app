@@ -1,5 +1,5 @@
-import type { Application, ApplicationFields, ApplicationStatus, Direction, ExpertApplication, Person } from '../common/types'
-import { getAuthHeader, logout, savePerson, setCredentials } from './auth'
+import type { Application, ApplicationFields, ApplicationStatus, Direction, ExpertApplication, LoginResponse } from '../common/types'
+import { getToken } from './auth'
 
 export type StatusFilter = 'ALL' | ApplicationStatus
 export type EditedFilter = 'ALL' | 'true' | 'false'
@@ -16,12 +16,19 @@ export class ApiError extends Error {
     }
 }
 
-/* Общий запрос: добавляет данные входа и проверяет код ответа */
+/* Что делать, если сервер не принял токен */
+let onUnauthorized: (() => void) | null = null
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+    onUnauthorized = handler
+}
+
+/* Общий запрос: добавляет токен и проверяет код ответа */
 async function request(path: string, method = 'GET', body?: unknown) {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-    const auth = getAuthHeader()
-    if (auth !== '') {
-        headers['Authorization'] = auth
+    const token = getToken()
+    if (token !== '') {
+        headers['Authorization'] = `Bearer ${token}`
     }
     const res = await fetch(path, {
         method,
@@ -29,22 +36,17 @@ async function request(path: string, method = 'GET', body?: unknown) {
         body: body === undefined ? undefined : JSON.stringify(body),
     })
     if (!res.ok) {
+        if (res.status === 401 && token !== '') {
+            onUnauthorized?.() // токен просрочен или недействителен
+        }
         throw new ApiError(res.status)
     }
     return res.json()
 }
 
 /* Вход */
-export async function login(email: string, password: string): Promise<Person> {
-    try {
-        setCredentials(email, password)
-        const person: Person = await request('/persons/me')
-        savePerson(person)
-        return person
-    } catch (e) {
-        logout()
-        throw e
-    }
+export function login(email: string, password: string): Promise<LoginResponse> {
+    return request('/auth/login', 'POST', { email, password })
 }
 
 export function fetchOrganizerApplications(status: StatusFilter, edited: EditedFilter): Promise<Application[]> {
