@@ -41,6 +41,9 @@ async function request(path: string, method = 'GET', body?: unknown) {
         }
         throw new ApiError(res.status)
     }
+    if (res.status === 204) {
+        return null // пустой ответ
+    }
     return res.json()
 }
 
@@ -62,6 +65,10 @@ export function fetchOrganizerApplications(status: StatusFilter, edited: EditedF
 
 export async function moderateApplication(id: string, action: DecisionAction, comment: string): Promise<void> {
     await request(`/organizer/applications/${id}/${action}`, 'PATCH', { comment })
+}
+
+export async function deleteApplication(id: string): Promise<void> {
+    await request(`/organizer/applications/${id}`, 'DELETE')
 }
 
 export async function submitApplication(data: ApplicationFields): Promise<void> {
