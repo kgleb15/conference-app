@@ -2,6 +2,8 @@ package com.kulikov.conference_app.services;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
@@ -128,5 +130,22 @@ public class PersonServiceTests {
         assertEquals(first.getId(), stored.getId());
         assertEquals("Иванов Иван Иванович", stored.getFullName());
         assertTrue(_encoder.matches("password123", stored.getPasswordHash()));
+    }
+
+    @Test
+    void test_authenticate() {
+        Person registered = _service.register(request("Иванов Иван Иванович")).person();
+        assertNotNull(registered);
+
+        // корректный пароль
+        Optional<Person> authenticated = _service.authenticate("abc123@yandex.ru", "password123");
+        assertTrue(authenticated.isPresent());
+        assertEquals(registered.getId(), authenticated.get().getId());
+        assertEquals(PersonRole.PARTICIPANT, authenticated.get().getRole());
+
+        assertTrue(_service.authenticate("abc123@yandex.ru", "wrong-password").isEmpty());
+        assertTrue(_service.authenticate("nobody@yandex.ru", "password123").isEmpty());
+        assertTrue(_service.authenticate("abc123@yandex.ru", "").isEmpty());
+        assertTrue(_service.authenticate("", "password123").isEmpty());
     }
 }

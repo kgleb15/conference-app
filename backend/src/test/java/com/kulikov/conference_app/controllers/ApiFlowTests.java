@@ -61,18 +61,27 @@ public class ApiFlowTests {
         return _mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
+    /** Входит и возвращает токен */
+    private String token(String email, String password) throws Exception {
+        String json = "{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, password);
+        String response = body(postJson("/auth/login", json).andExpect(status().isOk()));
+        Matcher m = Pattern.compile("\"token\":\"([^\"]+)\"").matcher(response);
+        assertTrue(m.find());
+        return m.group(1);
+    }
+
     private ResultActions postJson(String url, String json, String email, String password) throws Exception {
         return _mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json)
-                .with(httpBasic(email, password)));
+                .header("Authorization", "Bearer " + token(email, password)));
     }
 
     private ResultActions patchJson(String url, String json, String email, String password) throws Exception {
         return _mvc.perform(patch(url).contentType(MediaType.APPLICATION_JSON).content(json)
-                .with(httpBasic(email, password)));
+                .header("Authorization", "Bearer " + token(email, password)));
     }
 
     private ResultActions getAs(String url, String email, String password) throws Exception {
-        return _mvc.perform(get(url).with(httpBasic(email, password)));
+        return _mvc.perform(get(url).header("Authorization", "Bearer " + token(email, password)));
     }
 
     private void registerParticipant(String email, String phone) throws Exception {
@@ -125,7 +134,9 @@ public class ApiFlowTests {
                 .andExpect(status().isBadRequest());
         // созданный участник может войти
         getAs("/applications", email, PASSWORD).andExpect(status().isOk());
-        getAs("/applications", email, "wrong-password").andExpect(status().isUnauthorized());
+        // неверный пароль
+        postJson("/auth/login", "{\"email\":\"%s\",\"password\":\"wrong-password\"}".formatted(email))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
