@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField } from '@mui/material'
-import { ApiError, changeTransfer, fetchDirections, moderateApplication, transferApplication } from '../../api/api.ts'
+import { ApiError, changeTransfer, deleteApplication, fetchDirections, moderateApplication, transferApplication } from '../../api/api.ts'
 import type { DecisionAction, TransferAction } from '../../api/api.ts'
 import { CATEGORY_LABELS, FUNDING_LABELS, STATUS_LABELS } from '../../common/statuses.ts'
 import type { Application, Direction } from '../../common/types.ts'
@@ -21,6 +21,16 @@ function errorText(e: unknown): string {
         return 'Необходимы права администратора'
     }
     return 'Не удалось выполнить действие'
+}
+
+function deleteErrorText(e: unknown): string {
+    if (e instanceof ApiError && e.status === 409) {
+        return 'Удалить можно только отозванную заявку'
+    }
+    if (e instanceof ApiError && e.status === 404) {
+        return 'Заявка не найдена'
+    }
+    return 'Не удалось удалить заявку'
 }
 
 function transferErrorText(e: unknown): string {
@@ -54,6 +64,7 @@ export default function ApplicationDialog(props: Props) {
     const [comment, setComment] = useState('')
     const [directions, setDirections] = useState<Direction[]>([])
     const [targetDirection, setTargetDirection] = useState<number | ''>('')
+    const [confirmingDelete, setConfirmingDelete] = useState(false) // окно подтверждения удаления
 
     useEffect(() => {
         fetchDirections().then(setDirections).catch(() => setError('Не удалось загрузить направления'))
@@ -63,6 +74,7 @@ export default function ApplicationDialog(props: Props) {
         setError(null)
         setComment('')
         setTargetDirection('')
+        setConfirmingDelete(false)
         onClose()
     }
 
@@ -91,6 +103,22 @@ export default function ApplicationDialog(props: Props) {
             close()
         } catch (e) {
             setError(transferErrorText(e))
+            onChanged()
+        }
+        setSending(false)
+    }
+
+    async function remove() {
+        if (application === null) { return }
+        setSending(true)
+        setError(null)
+        try {
+            await deleteApplication(application.id)
+            onChanged()
+            close()
+        } catch (e) {
+            setError(deleteErrorText(e))
+            setConfirmingDelete(false)
             onChanged()
         }
         setSending(false)
@@ -182,8 +210,24 @@ export default function ApplicationDialog(props: Props) {
                             Отменить передачу
                         </Button>
                     )}
+                    {!incoming && application.status === 'WITHDRAWN' && (
+                        <Button color="error" disabled={sending} onClick={() => setConfirmingDelete(true)}>
+                            Удалить
+                        </Button>
+                    )}
                     <Button onClick={onClose}>Закрыть</Button>
                 </DialogActions>
+
+                <Dialog open={confirmingDelete} onClose={() => setConfirmingDelete(false)}>
+                    <DialogTitle>Удалить заявку?</DialogTitle>
+                    <DialogContent>
+                        Заявка будет удалена безвозвратно.
+                    </DialogContent>
+                    <DialogActions>
+                        <Button color="error" disabled={sending} onClick={remove}>Удалить</Button>
+                        <Button onClick={() => setConfirmingDelete(false)}>Отмена</Button>
+                    </DialogActions>
+                </Dialog>
             </>)}
         </Dialog>
     )
