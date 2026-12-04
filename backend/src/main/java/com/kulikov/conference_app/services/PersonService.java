@@ -91,4 +91,14 @@ public class PersonService {
     public Optional<Person> findById(String id) {
         return _personRepository.findById(id);
     }
+
+    /**
+     * Проверяет email и пароль
+     *
+     * @return человек или empty, если email неизвестен или пароль неверный
+     */
+    public Optional<Person> authenticate(String email, String password) {
+        return _personRepository.findByEmail(email)
+                .filter(p -> _passwordEncoder.matches(password, p.getPasswordHash()));
+    }
 }
