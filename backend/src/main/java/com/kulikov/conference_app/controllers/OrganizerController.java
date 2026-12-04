@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 import com.kulikov.conference_app.model.application.Application;
 import com.kulikov.conference_app.dto.response.ApplicationResponse;
@@ -153,6 +154,38 @@ public class OrganizerController {
     @PatchMapping("/{id}/cancel-transfer")
     ResponseEntity<ApplicationResponse> cancelTransfer(@PathVariable String id) {
         return toResponse(_applicationService.cancelTransfer(id));
+    }
+
+    /**
+     * Удаляет отозванную заявку своего направления
+     *
+     * @param id - идентификатор заявки
+     * @return 204 если удалена; 404 если заявки нет или она не из нужного
+     *         направления; 409 если заявка не отозвана; 401 / 403
+     */
+    @DeleteMapping("/{id}")
+    ResponseEntity<Void> delete(@PathVariable String id) {
+        HttpStatus httpStatus;
+        switch (_applicationService.delete(id)) {
+            case OK:
+                httpStatus = HttpStatus.NO_CONTENT;
+                break;
+            case NOT_FOUND:
+                httpStatus = HttpStatus.NOT_FOUND;
+                break;
+            case INVALID_STATE:
+                httpStatus = HttpStatus.CONFLICT;
+                break;
+            case UNAUTHORIZED:
+                httpStatus = HttpStatus.UNAUTHORIZED;
+                break;
+            case FORBIDDEN:
+                httpStatus = HttpStatus.FORBIDDEN;
+                break;
+            default:
+                httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+        }
+        return new ResponseEntity<>(httpStatus);
     }
 
     /**

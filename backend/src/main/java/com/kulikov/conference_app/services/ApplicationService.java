@@ -471,6 +471,34 @@ public class ApplicationService {
     }
 
     /**
+     * Удаляет отозванную заявку своего направления
+     *
+     * @param id - идентификатор заявки
+     * @return OK если удалена; NOT_FOUND если заявки нет или она не из вашего
+     *         направления; INVALID_STATE если заявка не отозвана;
+     *         UNAUTHORIZED если запрос не идентифицирован; FORBIDDEN если
+     *         пользователь не организатор
+     */
+    public ServiceStatus delete(String id) {
+        Optional<Person> person = currentPerson();
+        ServiceStatus access = checkRole(person, PersonRole.ORGANIZER);
+        if (access != ServiceStatus.OK) {
+            return access;
+        }
+
+        Optional<Application> found = _applicationRepository.findById(id);
+        if (found.isEmpty() || !inSameDirection(found.get(), person.get())) {
+            return ServiceStatus.NOT_FOUND;
+        }
+        if (found.get().getStatus() != ApplicationStatus.WITHDRAWN) {
+            return ServiceStatus.INVALID_STATE;
+        }
+
+        _applicationRepository.deleteById(id);
+        return ServiceStatus.OK;
+    }
+
+    /**
      * Возвращает утверждённые заявки для члена экспертной комиссии (для его
      * направления)
      *
