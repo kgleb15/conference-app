@@ -8,6 +8,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
@@ -82,6 +83,10 @@ public class ApiFlowTests {
 
     private ResultActions getAs(String url, String email, String password) throws Exception {
         return _mvc.perform(get(url).header("Authorization", "Bearer " + token(email, password)));
+    }
+
+    private ResultActions deleteAs(String url, String email, String password) throws Exception {
+        return _mvc.perform(delete(url).header("Authorization", "Bearer " + token(email, password)));
     }
 
     private void registerParticipant(String email, String phone) throws Exception {
@@ -249,5 +254,28 @@ public class ApiFlowTests {
         assertTrue(back.contains("\"status\":\"SUBMITTED\""));
         patchJson("/organizer/applications/" + id + "/cancel-transfer", "", ORGANIZER, ORGANIZER_PASSWORD)
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void test_organizerDeletesWithdrawn() throws Exception {
+        String email = newEmail();
+        registerParticipant(email, "88000000005");
+        String id = submit(email, "Удаляемая", 7);
+
+        // не отозвана
+        deleteAs("/organizer/applications/" + id, ORGANIZER, ORGANIZER_PASSWORD)
+                .andExpect(status().isConflict());
+
+        patchJson("/applications/" + id + "/withdraw", "", email, PASSWORD).andExpect(status().isOk());
+
+        // участник удалять не может
+        deleteAs("/organizer/applications/" + id, email, PASSWORD).andExpect(status().isForbidden());
+
+        // организатор своего направления удаляет
+        deleteAs("/organizer/applications/" + id, ORGANIZER, ORGANIZER_PASSWORD)
+                .andExpect(status().isNoContent());
+        deleteAs("/organizer/applications/" + id, ORGANIZER, ORGANIZER_PASSWORD)
+                .andExpect(status().isNotFound());
+        getAs("/applications/" + id, email, PASSWORD).andExpect(status().isNotFound());
     }
 }

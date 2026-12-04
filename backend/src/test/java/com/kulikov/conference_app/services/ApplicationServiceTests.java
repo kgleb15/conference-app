@@ -115,6 +115,14 @@ public class ApplicationServiceTests {
         return service.submit(request(title)).application();
     }
 
+    /** Участник подаёт заявку и сразу отзывает её */
+    private Application withdrawnApplication(Person participant) {
+        ApplicationService service = serviceAt(BEFORE, participant.getId());
+        Application created = create(service, "Тема");
+        service.withdraw(created.getId());
+        return created;
+    }
+
     /**
      * Считает количество заявок у текущего пользователя
      */
@@ -1241,5 +1249,77 @@ public class ApplicationServiceTests {
         ServiceResult cancelled = service7.cancelTransfer(created.getId());
         assertEquals(ServiceStatus.OK, cancelled.status());
         assertEquals(ApplicationStatus.SUBMITTED, cancelled.application().getStatus());
+    }
+
+    // ---------------- Удаление ----------------
+
+    @Test
+    void test_delete() {
+        Person participant = registerPerson("Иванов Иван Иванович");
+        Person organizer = registerOrganizer("Организатор");
+        Application created = withdrawnApplication(participant);
+
+        // заявка существует и отозвана до удаления
+        assertEquals(ApplicationStatus.WITHDRAWN, _appRepo.findById(created.getId()).orElseThrow().getStatus());
+        assertNotNull(created.getWithdrawnAt());
+        assertEquals(1, _appRepo.findAll().size());
+
+        ServiceStatus status = serviceAt(BEFORE, organizer.getId()).delete(created.getId());
+
+        assertEquals(ServiceStatus.OK, status);
+        assertTrue(_appRepo.findById(created.getId()).isEmpty());
+        assertEquals(0, _appRepo.findAll().size());
+        assertEquals(ServiceStatus.NOT_FOUND, serviceAt(BEFORE, organizer.getId()).delete(created.getId()));
+    }
+
+    @Test
+    void test_delete_notWithdrawn() {
+        Person participant = registerPerson("Иванов Иван Иванович");
+        Person organizer = registerOrganizer("Организатор");
+        Application created = create(serviceAt(BEFORE, participant.getId()), "Тема");
+
+        assertEquals(ApplicationStatus.SUBMITTED, _appRepo.findById(created.getId()).orElseThrow().getStatus());
+        assertNull(created.getWithdrawnAt());
+
+        ServiceStatus status = serviceAt(BEFORE, organizer.getId()).delete(created.getId());
+
+        assertEquals(ServiceStatus.INVALID_STATE, status);
+        assertTrue(_appRepo.findById(created.getId()).isPresent());
+        assertEquals(ApplicationStatus.SUBMITTED, _appRepo.findById(created.getId()).orElseThrow().getStatus());
+        assertEquals("Тема", _appRepo.findById(created.getId()).orElseThrow().getTitle());
+        assertEquals(1, _appRepo.findAll().size());
+    }
+
+    @Test
+    void test_delete_otherDirection() {
+        Person participant = registerPerson("Иванов Иван Иванович");
+        Person otherOrganizer = registerOrganizer("Чужой организатор", 8);
+        Application created = withdrawnApplication(participant);
+
+        assertEquals(ApplicationStatus.WITHDRAWN, _appRepo.findById(created.getId()).orElseThrow().getStatus());
+        assertEquals(7, created.getDirection().getId());
+
+        ServiceStatus status = serviceAt(BEFORE, otherOrganizer.getId()).delete(created.getId());
+
+        assertEquals(ServiceStatus.NOT_FOUND, status);
+        assertTrue(_appRepo.findById(created.getId()).isPresent());
+        assertEquals(ApplicationStatus.WITHDRAWN, _appRepo.findById(created.getId()).orElseThrow().getStatus());
+        assertEquals(7, _appRepo.findById(created.getId()).orElseThrow().getDirection().getId());
+        assertEquals(1, _appRepo.findAll().size());
+    }
+
+    @Test
+    void test_delete_notOrganizer() {
+        Person participant = registerPerson("Иванов Иван Иванович");
+        Application created = withdrawnApplication(participant);
+
+        assertEquals(ApplicationStatus.WITHDRAWN, _appRepo.findById(created.getId()).orElseThrow().getStatus());
+        assertEquals(PersonRole.PARTICIPANT, participant.getRole());
+
+        assertEquals(ServiceStatus.FORBIDDEN, serviceAt(BEFORE, participant.getId()).delete(created.getId()));
+        assertEquals(ServiceStatus.UNAUTHORIZED, serviceAt(BEFORE, null).delete(created.getId()));
+        assertTrue(_appRepo.findById(created.getId()).isPresent());
+        assertEquals(ApplicationStatus.WITHDRAWN, _appRepo.findById(created.getId()).orElseThrow().getStatus());
+        assertEquals(1, _appRepo.findAll().size());
     }
 }
