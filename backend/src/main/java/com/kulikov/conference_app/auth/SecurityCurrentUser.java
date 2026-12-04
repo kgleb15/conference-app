@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,8 +19,8 @@ public class SecurityCurrentUser implements CurrentUser {
     @Override
     public Optional<String> personId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof UserDetails user) {
-            return Optional.of(user.getUsername()); // в username лежит id человека
+        if (authentication instanceof JwtAuthenticationToken token) {
+            return Optional.of(token.getName()); // subject токена - id человека
         }
         return Optional.empty();
     }
