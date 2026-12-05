@@ -37,3 +37,6 @@ out/
 .vscode/
 
 .env
+
+test-results
+playwright-report
