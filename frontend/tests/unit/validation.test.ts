@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emailError, passwordError, phoneError } from '../src/common/validation.ts'
+import { emailError, passwordError, phoneError } from '../../src/common/validation.ts'
 
 describe('emailError', () => {
     it('принимает корректные адреса', () => {

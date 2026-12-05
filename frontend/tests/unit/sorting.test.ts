@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { compareBy } from '../src/common/sorting.ts'
-import type { Application } from '../src/common/types.ts'
+import { compareBy } from '../../src/common/sorting.ts'
+import type { Application } from '../../src/common/types.ts'
 
 /* Заявка с полями по умолчанию */
 function app(over: Partial<Application>): Application {
