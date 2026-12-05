@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button, MenuItem, TextField } from '@mui/material'
 import { ApiError, fetchDirections } from '../api/api'
 import type { ApplicationFields, CoAuthorFields, Direction, FundingType, Supervisor } from '../common/types'
+import { emailError } from '../common/validation'
 import '../styles/Form.css'
 
 type Props = {
@@ -81,13 +82,14 @@ export default function ApplicationForm({ initial, submitLabel, isEdit = false, 
     }
 
     const schoolchild = form.applicantCategory === 'SCHOOLCHILD'
+    const coAuthorEmailMsg = form.coAuthor ? emailError(form.coAuthor.email) : null
 
     const canSend = form.title.trim() !== '' && form.annotation.trim() !== ''
         && form.thesisText.trim() !== '' && form.groupName.trim() !== ''
         && form.directionId !== null
         && form.supervisors.every((s) => s.fullName.trim() !== '' && s.workplace.trim() !== '')
         && (form.coAuthor === null
-            || (form.coAuthor.email.trim() !== '' && form.coAuthor.groupName.trim() !== ''))
+            || (form.coAuthor.email.trim() !== '' && coAuthorEmailMsg === null && form.coAuthor.groupName.trim() !== ''))
 
     async function send() {
         setSending(true)
@@ -170,7 +172,7 @@ export default function ApplicationForm({ initial, submitLabel, isEdit = false, 
                 <div className="form_row">
                     <TextField label="Email соавтора (должен быть зарегистрирован)" size="small"
                         value={form.coAuthor.email} disabled={isEdit}
-                        onChange={(e) => changeCoAuthor('email', e.target.value)} />
+                        onChange={(e) => changeCoAuthor('email', e.target.value)} error={coAuthorEmailMsg !== null} helperText={coAuthorEmailMsg} />
                     <TextField label="Группа соавтора" size="small" value={form.coAuthor.groupName}
                         onChange={(e) => changeCoAuthor('groupName', e.target.value)} />
                     <TextField select label="Форма обучения соавтора" size="small"

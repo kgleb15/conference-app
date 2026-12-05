@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button, TextField } from '@mui/material'
 import { ApiError, registerExpert } from '../api/api'
 import { useAuth } from '../context/AuthContext'
+import { emailError, passwordError } from '../common/validation'
 import '../styles/App.css'
 import '../styles/Form.css'
 
@@ -32,8 +33,11 @@ export default function AddExpertPage() {
         setForm({ ...form, [field]: value })
     }
 
+    const emailMsg = emailError(form.email)
+    const passwordMsg = passwordError(form.password)
+
     const canSend = form.fullName.trim() !== '' && form.email.trim() !== ''
-        && form.password.length >= 8 && directionId !== null
+        && form.password.length >= 8 && emailMsg === null && directionId !== null
 
     async function send() {
         setError(null)
@@ -55,9 +59,9 @@ export default function AddExpertPage() {
                 <TextField label="ФИО" size="small" value={form.fullName}
                     onChange={(e) => change('fullName', e.target.value)} />
                 <TextField label="Email" size="small" value={form.email}
-                    onChange={(e) => change('email', e.target.value)} />
+                    onChange={(e) => change('email', e.target.value)} error={emailMsg !== null} helperText={emailMsg} />
                 <TextField label="Пароль" size="small" value={form.password}
-                    helperText="Не короче 8 символов"
+                    error={passwordMsg !== null} helperText={passwordMsg ?? 'Не короче 8 символов'}
                     onChange={(e) => change('password', e.target.value)} />
                 <p className="hint">Эксперт будет добавлен в ваше направление</p>
                 <Button variant="contained" disabled={!canSend} onClick={send}>Создать эксперта</Button>

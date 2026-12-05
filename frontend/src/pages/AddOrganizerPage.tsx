@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button, MenuItem, TextField } from '@mui/material'
 import { ApiError, fetchDirections, registerOrganizer } from '../api/api'
 import type { Direction } from '../common/types'
+import { emailError, passwordError } from '../common/validation'
 import '../styles/App.css'
 import '../styles/Form.css'
 
@@ -37,8 +38,11 @@ export default function AddOrganizerPage() {
         setForm({ ...form, [field]: value })
     }
 
+    const emailMsg = emailError(form.email)
+    const passwordMsg = passwordError(form.password)
+
     const canSend = form.fullName.trim() !== '' && form.email.trim() !== ''
-        && form.password.length >= 8 && directionId !== null
+        && form.password.length >= 8 && emailMsg === null && directionId !== null
 
     async function send() {
         if (directionId === null) { return }
@@ -60,9 +64,9 @@ export default function AddOrganizerPage() {
                 <TextField label="ФИО" size="small" value={form.fullName}
                     onChange={(e) => change('fullName', e.target.value)} />
                 <TextField label="Email" size="small" value={form.email}
-                    onChange={(e) => change('email', e.target.value)} />
+                    onChange={(e) => change('email', e.target.value)} error={emailMsg !== null} helperText={emailMsg} />
                 <TextField label="Пароль" size="small" value={form.password}
-                    helperText="Не короче 8 символов"
+                    error={passwordMsg !== null} helperText={passwordMsg ?? 'Не короче 8 символов'}
                     onChange={(e) => change('password', e.target.value)} />
                 <TextField select label="Направление" size="small"
                     value={directions.length > 0 ? (directionId ?? '') : ''}
