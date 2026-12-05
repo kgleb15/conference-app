@@ -155,7 +155,7 @@ export default function App() {
             <tr>
               {sortHeader('title', 'Заявка')} <th>Авторы</th> <th>Контакты</th>
               {sortHeader('status', 'Статус')} {sortHeader('createdAt', 'Подана')}
-              {sortHeader('editCount', 'Правок')} <th>Отозвана</th> <th>Последнее решение</th>
+              {sortHeader('editCount', 'Правок')} <th>Последняя правка</th> <th>Отозвана</th> <th>Последнее решение</th>
             </tr>
           </thead>
           <tbody>
