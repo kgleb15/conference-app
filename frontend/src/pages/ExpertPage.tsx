@@ -65,7 +65,7 @@ export default function ExpertPage() {
                         <p><b>Категория:</b> {CATEGORY_LABELS[selected.applicantCategory]}</p>
                         <p><b>Аннотация:</b> {selected.annotation}</p>
                         <p><b>Текст тезисов:</b></p>
-                        <div style={{ whiteSpace: 'pre-wrap' }}>{selected.thesisText}</div>
+                        <div className="page_thesis">{selected.thesisText}</div>
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={() => setSelected(null)}>Закрыть</Button>

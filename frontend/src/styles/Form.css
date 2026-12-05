@@ -26,12 +26,16 @@
   margin-top: 16px;
 }
 
+.edit_form {
+  padding-top: 8px;
+}
+
 @media (max-width: 800px) {
   .form_row {
     flex-wrap: wrap;
   }
 
-  .form_row > * {
+  .form_row>* {
     min-width: 200px;
   }
 }

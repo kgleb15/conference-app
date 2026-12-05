@@ -3,6 +3,7 @@ import ApplicationForm from './ApplicationForm'
 import { editApplication } from '../api/api'
 import { fieldsFromApplication } from '../common/applicationFields'
 import type { Application } from '../common/types'
+import '../styles/Form.css'
 
 type Props = {
     application: Application | null
@@ -19,7 +20,7 @@ export default function EditDialog({ application, onClose, onChanged }: Props) {
                     {application.moderationComment && (
                         <p><b>Комментарий организатора:</b> {application.moderationComment}</p>
                     )}
-                    <div style={{ paddingTop: 8 }}>
+                    <div className="edit_form">
                         <ApplicationForm initial={fieldsFromApplication(application)} isEdit submitLabel="Сохранить"
                             onSend={async (data) => {
                                 await editApplication(application.id, data)

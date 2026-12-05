@@ -37,6 +37,10 @@ body {
   color: #757575;
 }
 
+.page_thesis {
+  white-space: pre-wrap;
+}
+
 @media (max-width: 800px) {
   .page {
     padding: 20px 16px;

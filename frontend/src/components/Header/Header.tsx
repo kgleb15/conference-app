@@ -13,20 +13,19 @@ export default function Header({ onToggleSidebar }: { onToggleSidebar?: () => vo
         <AppBar position="static" className="header_bar">
             <Toolbar>
                 {onToggleSidebar && (
-                    <IconButton color="inherit" edge="start" sx={{ mr: 1 }} onClick={onToggleSidebar}>
+                    <IconButton color="inherit" edge="start" className="header_menu" onClick={onToggleSidebar}>
                         <img src="/menu.png" alt="Меню" width={24} height={24} />
                     </IconButton>
                 )}
 
-                <Box sx={{ flexGrow: 1 }}>
-                    <Typography variant="h6" component={Link} to="/" className="header_title"
-                        sx={{ color: 'inherit', textDecoration: 'none', fontWeight: 700, letterSpacing: '0.5px' }}>
+                <Box className="header_grow">
+                    <Typography variant="h6" component={Link} to="/" className="header_title">
                         Конкурс НИРС ВолгГТУ
                     </Typography>
                 </Box>
 
                 {person ? (<>
-                    <Typography className="header_user" sx={{ mr: 2 }}>{person.fullName} ({ROLE_LABELS[person.role]})</Typography>
+                    <Typography className="header_user">{person.fullName} ({ROLE_LABELS[person.role]})</Typography> 
                     <Button color="inherit" onClick={() => { signOut(); navigate('/') }}>
                         Выйти
                     </Button>
