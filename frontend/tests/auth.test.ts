@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { clearSession, getPerson, getToken, homePath, saveSession } from '../api/auth'
-import type { Person } from '../common/types'
+import { clearSession, getPerson, getToken, homePath, saveSession } from '../src/api/auth.ts'
+import type { Person } from '../src/common/types.ts'
 
 const PERSON: Person = {
     id: 'p1',

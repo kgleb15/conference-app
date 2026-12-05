@@ -1,11 +1,11 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { login, setUnauthorizedHandler } from '../api/api'
-import type { Person } from '../common/types'
-import { AuthProvider, useAuth } from '../context/AuthContext'
+import { login, setUnauthorizedHandler } from '../src/api/api.ts'
+import type { Person } from '../src/common/types.ts'
+import { AuthProvider, useAuth } from '../src/context/AuthContext.tsx'
 
-vi.mock('../api/api', () => ({
+vi.mock('../../src/api/api', () => ({
     login: vi.fn(),
     setUnauthorizedHandler: vi.fn(),
 }))

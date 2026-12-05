@@ -27,11 +27,11 @@
   },
   "include": [
     "src",
-    "tests/unit/auth.test.ts",
-    "tests/unit/AuthContext.test.tsx",
+    "tests/auth.test.ts",
+    "tests/AuthContext.test.tsx",
     "tests/setup.ts",
-    "tests/unit/sorting.test.ts",
-    "tests/unit/validation.test.ts",
+    "tests/sorting.test.ts",
+    "tests/validation.test.ts",
     "vite.config.ts",
     "playwright.config.ts",
     "tests/e2e"
