@@ -42,8 +42,8 @@ export async function logoutViaUi(page: Page) {
     await expect(page.getByRole('button', { name: 'Выйти' })).toHaveCount(0)
 }
 
-/* Подаёт заявку через форму подачи и ждёт, пока она появится в «Моих заявках» */
-export async function submitViaUi(page: Page, title: string) {
+/* Открывает форму подачи и заполняет обязательные поля */
+export async function fillApplicationForm(page: Page, title: string) {
     await page.goto('/submit')
     await page.getByLabel('Название').fill(title)
     await page.getByLabel('Аннотация').fill('Аннотация тестовой работы')
@@ -53,6 +53,11 @@ export async function submitViaUi(page: Page, title: string) {
     await page.getByLabel('Группа', { exact: true }).fill('ПрИн-467')
     await page.getByLabel('ФИО полностью').fill('Дроботов Алексей Владимирович')
     await page.getByLabel('Место работы, должность').fill('ВолгГТУ, каф. АПП')
+}
+
+/* Подаёт заявку через форму подачи */
+export async function submitViaUi(page: Page, title: string) {
+    await fillApplicationForm(page, title)
     await page.getByRole('button', { name: 'Отправить' }).click()
     await expect(page).toHaveURL(/\/my$/)
     await expect(rowOf(page, title)).toBeVisible()
@@ -72,9 +77,9 @@ export async function apiLogin(request: APIRequestContext, email: string, passwo
 }
 
 /* Регистрация участника через API */
-export async function apiRegister(request: APIRequestContext, email: string) {
+export async function apiRegister(request: APIRequestContext, email: string, fullName = 'Тестов Тест Тестович') {
     const response = await request.post('/persons', {
-        data: { fullName: 'Тестов Тест Тестович', email, phone: '89001234567', password: PASSWORD },
+        data: { fullName, email, phone: '89001234567', password: PASSWORD },
     })
     expect(response.status()).toBe(201)
 }
