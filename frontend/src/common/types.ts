@@ -46,7 +46,7 @@ export interface ApplicationFields {
   groupName: string
   applicantCategory: Application['applicantCategory']
   fundingType: FundingType
-  directionId: number | null // null пока направление не выбрано
+  directionId: number | null
   supervisors: Supervisor[]
   coAuthor: CoAuthorFields | null
 }

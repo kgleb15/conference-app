@@ -30,16 +30,6 @@ public class ApplicationController {
     }
 
     /**
-     * Возвращает список заявок текущего участника
-     *
-     * @return 200 со списком своих заявок; 401 если запрос не идентифицирован
-     */
-    @GetMapping
-    ResponseEntity<List<ApplicationResponse>> getApplications() {
-        return toListResponse(_applicationService.findAll());
-    }
-
-    /**
      * Возвращает заявку по id
      * 
      * @param id - идентификатор заявки
@@ -52,14 +42,22 @@ public class ApplicationController {
     }
 
     /**
+     * Возвращает список заявок текущего участника
+     *
+     * @return 200 со списком своих заявок; 401 если запрос не идентифицирован
+     */
+    @GetMapping
+    ResponseEntity<List<ApplicationResponse>> getApplications() {
+        return toListResponse(_applicationService.findAll());
+    }
+
+    /**
      * Создает новую заявку
      * 
      * @param request - данные новой заявки
      * @return 201 с созданной заявкой; 403 если дата некорректна или пользователь
-     *         не участник;
-     *         400 если некорректны поля запроса; 401 если запрос не
-     *         идентифицирован;
-     *         409 если превышен лимит заявок
+     *         не участник; 400 если некорректны поля запроса; 401 если запрос не
+     *         идентифицирован; 409 если превышен лимит заявок
      */
     @PostMapping
     ResponseEntity<ApplicationResponse> submit(@Valid @RequestBody ApplicationRequest request) {

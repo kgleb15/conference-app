@@ -30,7 +30,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 // каждый запрос проверяется заново.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // 401 без заголовка WWW-Authenticate
+                // 401 без заголовка при отсутствующем токене
                 .exceptionHandling(e -> e.authenticationEntryPoint(unauthorized))
                 // JWT в заголовке Authorization
                 .oauth2ResourceServer(oauth -> oauth

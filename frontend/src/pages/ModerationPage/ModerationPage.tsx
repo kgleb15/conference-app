@@ -80,7 +80,7 @@ export default function App() {
     )
   }
 
-  // При смене фильтров или id запрос выполняется заново
+  // При смене фильтров запрос выполняется заново
   useEffect(() => {
     fetchOrganizerApplications(status, edited).then((apps) => {
       setData(apps)

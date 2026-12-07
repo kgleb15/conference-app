@@ -18,7 +18,7 @@ function errorText(e: unknown): string {
         return 'Решение по заявке уже нельзя принять'
     }
     if (e instanceof ApiError && e.status === 403) {
-        return 'Необходимы права администратора'
+        return 'Необходимы права организатора'
     }
     return 'Не удалось выполнить действие'
 }
