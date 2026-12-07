@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return () => setUnauthorizedHandler(null)
     }, [])
 
-    return <AuthContext.Provider value={{ person, signIn, signOut }}>{children}</AuthContext.Provider>
+    return <AuthContext value={{ person, signIn, signOut }}>{children}</AuthContext>
 }
 
 export function useAuth(): AuthValue {
