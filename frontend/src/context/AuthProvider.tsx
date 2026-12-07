@@ -1,0 +1,34 @@
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { login, setUnauthorizedHandler } from '../api/api'
+import { clearSession, getPerson, saveSession } from '../api/auth'
+import { AuthContext } from './AuthContext'
+import type { Person } from '../common/types'
+
+/* Хранит того, кто вошёл, и отдаёт его всем компонентам */
+export function AuthProvider({ children }: { children: ReactNode }) {
+    const [person, setPerson] = useState<Person | null>(getPerson())
+
+    async function signIn(email: string, password: string): Promise<Person> {
+        const res = await login(email.trim(), password)
+        saveSession(res.token, res.person)
+        setPerson(res.person)
+        return res.person
+    }
+
+    function signOut() {
+        clearSession()
+        setPerson(null)
+    }
+
+    // Если сервер ответил 401 на запрос с токеном - выходим из учетки
+    useEffect(() => {
+        setUnauthorizedHandler(() => {
+            clearSession()
+            setPerson(null)
+        })
+        return () => setUnauthorizedHandler(null)
+    }, [])
+
+    return <AuthContext value={{ person, signIn, signOut }}>{children}</AuthContext>
+}
