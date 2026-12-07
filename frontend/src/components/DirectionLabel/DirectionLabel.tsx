@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchDirections } from '../../api/api.ts'
-import { useAuth } from '../../context/AuthContext.tsx'
+import { useAuth } from '../../context/useAuth'
 import './DirectionLabel.css'
 
 /* Подпись с направлением текущего пользователя */

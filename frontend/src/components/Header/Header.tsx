@@ -1,5 +1,5 @@
 import { AppBar, Box, Button, IconButton, Toolbar, Typography } from '@mui/material'
-import { useAuth } from '../../context/AuthContext.tsx'
+import { useAuth } from '../../context/useAuth'
 import { Link, useNavigate } from 'react-router'
 import './Header.css'
 
@@ -25,7 +25,7 @@ export default function Header({ onToggleSidebar }: { onToggleSidebar?: () => vo
                 </Box>
 
                 {person ? (<>
-                    <Typography className="header_user">{person.fullName} ({ROLE_LABELS[person.role]})</Typography> 
+                    <Typography className="header_user">{person.fullName} ({ROLE_LABELS[person.role]})</Typography>
                     <Button color="inherit" onClick={() => { signOut(); navigate('/') }}>
                         Выйти
                     </Button>

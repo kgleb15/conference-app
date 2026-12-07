@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, TextField } from '@mui/material'
 import { ApiError } from '../../api/api.ts'
-import { useAuth } from '../../context/AuthContext.tsx'
+import { useAuth } from '../../context/useAuth'
 import { emailError } from '../../common/validation.ts'
 import '../../styles/App.css'
 import '../../styles/Form.css'
@@ -30,7 +30,7 @@ export default function LoginPage() {
             <h1>Вход</h1>
             <div className="form auth-card">
                 <TextField label="Email" size="small" value={email}
-                    onChange={(e) => setEmail(e.target.value)} error={emailMsg !== null} helperText={emailMsg}/>
+                    onChange={(e) => setEmail(e.target.value)} error={emailMsg !== null} helperText={emailMsg} />
                 <TextField label="Пароль" type="password" size="small" value={password}
                     onChange={(e) => setPassword(e.target.value)} />
                 <Button className="form_button" variant="contained" disabled={email.trim() === '' || emailMsg !== null || password === ''}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router'
-import { useAuth } from '../../context/AuthContext.tsx'
+import { useAuth } from '../../context/useAuth'
 import Footer from '../Footer/Footer.tsx'
 import Header from '../Header/Header.tsx'
 import Sidebar from '../Sidebar/Sidebar.tsx'

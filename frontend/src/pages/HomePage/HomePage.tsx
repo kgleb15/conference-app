@@ -2,7 +2,7 @@ import { Button } from '@mui/material'
 import Accordion from '../../components/Accordion/Accordion.tsx'
 import { Link } from 'react-router'
 import './HomePage.css'
-import { useAuth } from '../../context/AuthContext.tsx'
+import { useAuth } from '../../context/useAuth'
 
 const FAQ = [
     {

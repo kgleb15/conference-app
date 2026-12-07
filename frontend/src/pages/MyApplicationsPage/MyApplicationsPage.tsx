@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
 import { ApiError, fetchDirections, fetchMyApplications, withdrawApplication } from '../../api/api.ts'
-import { useAuth } from '../../context/AuthContext.tsx'
+import { useAuth } from '../../context/useAuth'
 import EditDialog from '../../components/EditDialog.tsx'
 import { STATUS_LABELS } from '../../common/statuses.ts'
 import { formatDate } from '../../common/utils.ts'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, TextField } from '@mui/material'
 import { ApiError, registerExpert } from '../api/api'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import { emailError, passwordError } from '../common/validation'
 import '../styles/App.css'
 import '../styles/Form.css'
