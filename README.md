@@ -256,6 +256,6 @@ T2 . До него участнику можно дорабатывать зая
 
 ## Тесты
 
-- Фронтенд, unit (Vitest): в папке frontend `npm test`.
+- Фронтенд, unit (Vitest): в папке frontend `npm test` (если зависимости не установлены, то в начале `npm ci`).
 - Фронтенд, e2e (Playwright): запустить приложение (`docker compose up --build`), затем в папке frontend `npm run test:e2e`. Первый раз нужно выполнить `npx playwright install chromium`. 
 - Бэкенд:  в папке backend `./gradlew test`.
